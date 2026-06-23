@@ -1,0 +1,282 @@
+
+:root{
+    --primary:#00ff88;
+    --bg:#050816;
+    --card:#101826;
+    --text:#ffffff;
+    --border:rgba(0,255,136,.2);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:linear-gradient(
+        135deg,
+        #050816,
+        #0d1324
+    );
+    color:var(--text);
+    font-family:'Segoe UI',sans-serif;
+    min-height:100vh;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    text-align:center;
+    padding:50px 20px;
+}
+
+h1{
+    color:var(--primary);
+    font-size:4rem;
+    font-weight:800;
+    margin-bottom:15px;
+    text-shadow:0 0 20px rgba(0,255,136,.4);
+}
+
+.subtitle{
+    opacity:.85;
+    margin-bottom:25px;
+}
+
+.upload-card{
+    width:80%;
+    margin:40px auto;
+    padding:30px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+}
+
+.upload-card h2{
+    color:var(--primary);
+    margin-bottom:20px;
+}
+
+.drop-zone{
+    border:2px dashed var(--primary);
+    border-radius:20px;
+    padding:50px 20px;
+    cursor:pointer;
+    transition:.3s;
+    position:relative;
+}
+
+.drop-zone:hover{
+    background:rgba(0,255,136,.05);
+}
+
+.drag-over{
+    background:rgba(0,255,136,.1);
+    transform:scale(1.01);
+}
+
+.drop-icon{
+    font-size:60px;
+    margin-bottom:10px;
+}
+
+.drop-zone p{
+    font-size:22px;
+    margin-bottom:10px;
+}
+
+.drop-zone span{
+    opacity:.7;
+}
+
+.drop-zone input{
+    display:none;
+}
+
+.supported{
+    margin-top:15px;
+    opacity:.7;
+}
+
+button{
+    background:transparent;
+    border:2px solid var(--primary);
+    color:var(--primary);
+    padding:16px 40px;
+    border-radius:50px;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.3s;
+    margin:15px;
+}
+
+button:hover{
+    background:var(--primary);
+    color:black;
+    box-shadow:0 0 25px rgba(0,255,136,.5);
+}
+
+.download-btn{
+    display:inline-block;
+    text-decoration:none;
+    background:#1c2b1f;
+    border:2px solid var(--primary);
+    color:var(--primary);
+    padding:16px 40px;
+    border-radius:50px;
+    font-weight:700;
+    transition:.3s;
+}
+
+.download-btn:hover{
+    background:var(--primary);
+    color:black;
+}
+
+.dashboard{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:25px;
+    margin-top:60px;
+}
+
+.card{
+    background:var(--card);
+    width:220px;
+    padding:35px 20px;
+    border-radius:20px;
+    border:1px solid var(--border);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 0 30px rgba(0,255,136,.15);
+    border-color:var(--primary);
+}
+
+.card h2{
+    color:var(--primary);
+    font-size:3rem;
+    margin-bottom:10px;
+}
+
+.risk-section{
+    width:80%;
+    margin:40px auto;
+}
+
+.risk-section h2{
+    color:var(--primary);
+    margin-bottom:15px;
+}
+
+.risk-container{
+    background:#222;
+    height:30px;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.risk-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(
+        90deg,
+        #00ff88,
+        #00ccff
+    );
+    transition:.5s;
+}
+
+.summary-card{
+    width:80%;
+    margin:30px auto;
+    padding:25px;
+    background:var(--card);
+    border:1px solid var(--primary);
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(0,255,136,.1);
+}
+
+.summary-card h2{
+    color:var(--primary);
+    margin-bottom:15px;
+}
+
+.summary-card p,
+.summary-card div{
+    font-size:18px;
+    line-height:1.8;
+}
+
+#riskChart{
+    max-width:500px;
+    margin:auto;
+}
+
+#results{
+    margin-top:60px;
+}
+
+#results h2{
+    color:var(--primary);
+    margin-bottom:20px;
+}
+
+table{
+    width:90%;
+    margin:auto;
+    border-collapse:collapse;
+    overflow:hidden;
+    border-radius:15px;
+}
+
+th{
+    background:var(--primary);
+    color:black;
+    padding:15px;
+}
+
+td{
+    padding:15px;
+    background:#121b2e;
+    border-bottom:1px solid #1d2942;
+}
+
+tr:hover td{
+    background:#18233a;
+}
+
+@media(max-width:900px){
+
+    h1{
+        font-size:2.4rem;
+    }
+
+    .upload-card,
+    .summary-card,
+    .risk-section{
+        width:95%;
+    }
+
+    .dashboard{
+        flex-direction:column;
+        align-items:center;
+    }
+
+    .card{
+        width:95%;
+    }
+
+    table{
+        width:100%;
+    }
+
+    .drop-zone{
+        padding:35px 10px;
+    }
+}

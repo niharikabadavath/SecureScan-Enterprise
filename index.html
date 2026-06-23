@@ -1,0 +1,515 @@
+<html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SecureScan Pro Enterprise</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='style.css') }}">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛡 SECURESCAN PRO ENTERPRISE</h1>
+
+<p class="subtitle">
+AI-Powered Secure Code Review Platform
+</p>
+
+<form id="uploadForm">
+
+<div class="upload-card">
+
+<h2>Upload Source Code</h2>
+
+<div id="dropZone" class="drop-zone">
+
+<div class="drop-icon">📁</div>
+
+<p>
+Drag & Drop Files Here
+</p>
+
+<span>
+or Click to Upload
+</span>
+
+
+<input
+type="file"
+id="fileInput"
+multiple
+accept=".py,.js,.java,.html,.zip"
+required>
+</div>
+
+<p class="supported">
+Supported:
+.py .js .java .html .Zip
+</p>
+
+</div>
+
+<button
+type="submit"
+id="uploadBtn">
+
+Analyze Source Code
+
+</button>
+
+<a
+href="/download-report"
+class="download-btn">
+
+📄 Download PDF Report
+
+</a>
+
+</form>
+
+<div class="dashboard">
+
+<div class="card">
+<h2 id="filesCount">0</h2>
+<p>Files Scanned</p>
+</div>
+
+<div class="card">
+<h2 id="highRisk">0</h2>
+<p>High Risk</p>
+</div>
+
+<div class="card">
+<h2 id="mediumRisk">0</h2>
+<p>Medium Risk</p>
+</div>
+
+<div class="card">
+<h2 id="lowRisk">0</h2>
+<p>Low Risk</p>
+</div>
+
+<div class="card">
+<h2 id="riskScore">0</h2>
+<p>Risk Score</p>
+</div>
+
+<div class="card">
+<h2 id="securityGrade">A</h2>
+<p>Security Grade</p>
+</div>
+
+</div>
+
+<div class="risk-section">
+
+<h2>
+Risk Meter
+</h2>
+
+<div class="risk-container">
+
+<div
+id="riskBar"
+class="risk-bar">
+
+</div>
+
+</div>
+
+</div>
+
+<div class="summary-card">
+
+<h2>
+Executive Summary
+</h2>
+
+<p id="summaryText">
+
+No scan performed yet.
+
+</p>
+
+</div>
+
+<div class="summary-card">
+
+<h2>
+Scan Information
+</h2>
+
+<div id="scanTime">
+
+No scan yet.
+
+</div>
+
+</div>
+
+<div class="summary-card">
+
+<h2>
+Recommendations
+</h2>
+
+<div id="recommendations">
+
+Recommendations will appear here.
+
+</div>
+
+</div>
+
+<div class="summary-card">
+
+<h2>
+Vulnerability Distribution
+</h2>
+
+<canvas id="riskChart"></canvas>
+
+</div>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+
+const dropZone =
+document.getElementById(
+"dropZone"
+)
+
+const fileInput =
+document.getElementById(
+"fileInput"
+)
+
+dropZone.addEventListener(
+"click",
+() => fileInput.click()
+)
+
+dropZone.addEventListener(
+"dragover",
+(e)=>{
+e.preventDefault()
+dropZone.classList.add(
+"drag-over"
+)
+}
+)
+
+dropZone.addEventListener(
+"dragleave",
+()=>{
+dropZone.classList.remove(
+"drag-over"
+)
+}
+)
+
+dropZone.addEventListener(
+"drop",
+(e)=>{
+
+e.preventDefault()
+
+dropZone.classList.remove(
+"drag-over"
+)
+
+fileInput.files =
+e.dataTransfer.files
+
+}
+)
+
+let chart = null
+
+document
+.getElementById(
+"uploadForm"
+)
+.addEventListener(
+"submit",
+
+async (e)=>{
+
+e.preventDefault()
+
+const btn =
+document.getElementById(
+"uploadBtn"
+)
+
+btn.innerText =
+"Analyzing..."
+
+btn.disabled = true
+
+const formData =
+new FormData()
+
+for (
+    let i = 0;
+    i < fileInput.files.length;
+    i++
+)
+{
+
+    formData.append(
+        "file",
+        fileInput.files[i]
+    )
+
+}
+
+try{
+
+const res =
+await fetch(
+"/api/upload",
+{
+method:"POST",
+body:formData
+}
+)
+
+const data =
+await res.json()
+
+document.getElementById(
+"filesCount"
+).innerText =
+data.results.files_scanned
+
+document.getElementById(
+"highRisk"
+).innerText =
+data.results.high
+
+document.getElementById(
+"mediumRisk"
+).innerText =
+data.results.medium
+
+document.getElementById(
+"lowRisk"
+).innerText =
+data.results.low
+
+document.getElementById(
+"riskScore"
+).innerText =
+data.results.risk_score
+
+document.getElementById(
+"securityGrade"
+).innerText =
+data.results.security_grade
+
+document.getElementById(
+"riskBar"
+).style.width =
+data.results.risk_score + "%"
+
+const now =
+new Date()
+
+document.getElementById(
+"scanTime"
+).innerHTML =
+now.toLocaleString()
+
+document.getElementById(
+"summaryText"
+).innerHTML =
+
+"Risk Level: <b>" +
+data.results.risk_level +
+"</b><br><br>" +
+
+"Security Grade: <b>" +
+data.results.security_grade +
+"</b><br><br>" +
+
+"Files Scanned: " +
+data.results.files_scanned +
+"<br><br>" +
+
+"High Risk Findings: " +
+data.results.high
+
+let rec = []
+
+if(data.results.high > 0){
+
+rec.push(
+"Remove hardcoded passwords"
+)
+
+rec.push(
+"Avoid eval() usage"
+)
+
+rec.push(
+"Replace os.system() usage"
+)
+
+}
+
+if(data.results.medium > 0){
+
+rec.push(
+"Upgrade weak cryptographic algorithms"
+)
+
+}
+
+document.getElementById(
+"recommendations"
+).innerHTML =
+rec.join("<br>")
+
+let html = `
+<h2>
+Security Findings
+</h2>
+
+<table>
+
+<tr>
+<th>Severity</th>
+<th>Finding</th>
+<th>OWASP</th>
+</tr>
+`
+
+data.results.findings.forEach(
+item=>{
+
+let color="#00ff88"
+
+if(
+item.severity==="HIGH"
+){
+color="red"
+}
+
+else if(
+item.severity==="MEDIUM"
+){
+color="orange"
+}
+
+html += `
+<tr>
+
+<td style="
+color:${color};
+font-weight:bold;
+">
+
+${item.severity}
+
+</td>
+
+<td>
+
+${item.message}
+
+</td>
+
+<td>
+
+${item.owasp}
+
+</td>
+
+</tr>
+`
+})
+
+html += "</table>"
+
+document
+.getElementById(
+"results"
+)
+.innerHTML = html
+
+const ctx =
+document.getElementById(
+"riskChart"
+)
+
+if(chart){
+chart.destroy()
+}
+
+chart =
+new Chart(
+ctx,
+{
+type:"pie",
+data:{
+labels:[
+"High",
+"Medium",
+"Low"
+],
+datasets:[
+{
+data:[
+data.results.high,
+data.results.medium,
+data.results.low
+]
+}
+]
+}
+}
+)
+
+}
+
+catch(error){
+
+alert(
+"Scan Failed"
+)
+
+console.log(
+error
+)
+
+}
+
+btn.innerText =
+"Analyze Source Code"
+
+btn.disabled = false
+
+}
+)
+
+</script>
+
+</body>
+
+</html>
+```
